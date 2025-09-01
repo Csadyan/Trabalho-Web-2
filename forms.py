@@ -11,7 +11,22 @@ class RegistroForm(FlaskForm):
     usuario = StringField('Usuário', validators=[DataRequired(), Length(max=80)])
     senha = PasswordField('Senha', validators=[DataRequired()])
     cargo = RadioField('Cargo', choices=[('Usuario','Usuário'),('Chefe','Chefe')], default='Usuario')
+    pista_palavra_de_segurança = StringField('Pista palavra de segurança', validators=[DataRequired()])
+    palavra_de_segurança = StringField('Palavra de segurança', validators=[DataRequired(), Length(max=80)])
+
     submit = SubmitField('Registrar')
+
+class RegistroRedefinirSenhaLogin(FlaskForm):
+    usuario = StringField('Usuário', validators=[DataRequired(), Length(max=80)])
+    submit = SubmitField('Redefinir Senha')
+
+
+class RegistroRedefinirSenha(FlaskForm):
+    senha = PasswordField('Senha', validators=[DataRequired()])
+    senha_confirmacao = PasswordField('Confirmar Senha', validators=[DataRequired()])
+    palavra_de_segurança = StringField('Palavra de segurança', validators=[DataRequired(), Length(max=80)])
+
+    submit = SubmitField('Atualizar Senha')
 
 class ReceitaForm(FlaskForm):
     nome = StringField('Nome', validators=[DataRequired(), Length(max=128)])

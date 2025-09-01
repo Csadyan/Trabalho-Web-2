@@ -26,6 +26,16 @@
             </div>
 
             <div class="mb-3">
+                {{ form.pista_palavra_de_segurança.label(class="form-label") }}
+                {{ form.pista_palavra_de_segurança(class="form-control") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.palavra_de_segurança.label(class="form-label") }}
+                {{ form.palavra_de_segurança(class="form-control") }}
+            </div>
+
+            <div class="mb-3">
                 {{ form.cargo.label(class="form-label d-block") }}
                 {% for sub in form.cargo %}
                     <div class="form-check form-check-inline">

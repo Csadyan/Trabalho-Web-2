@@ -6,9 +6,10 @@ class Usuario(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     usuario = db.Column(db.String(80), unique=True, nullable=False)
     senha_hash = db.Column(db.String(255), nullable=False)
+    security_pass_clue = db.Column(db.String(128), nullable=False)
+    security_pass = db.Column(db.String(128), nullable=False)
     cargo = db.Column(db.String(128), nullable=True, default="Usuario")
 
-    # campos para oauth (opcional)
     oauth_provider = db.Column(db.String(50), nullable=True)
     oauth_sub = db.Column(db.String(255), nullable=True)
 

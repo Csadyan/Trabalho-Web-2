@@ -9,7 +9,7 @@ import bcrypt
 from extensions import db
 from models import Usuario, Receita, Comentario
 from settings import Config
-from forms import LoginForm, RegistroForm, ReceitaForm
+from forms import LoginForm, RegistroForm, ReceitaForm, RegistroRedefinirSenha, RegistroRedefinirSenhaLogin
 
 def create_app():
     app = Flask(__name__)
@@ -63,12 +63,46 @@ def create_app():
                 flash("Usuário já existe")
             else:
                 senha_hash = bcrypt.hashpw(form.senha.data.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-                novo_usuario = Usuario(usuario=form.usuario.data, senha_hash=senha_hash, cargo=form.cargo.data)
+                novo_usuario = Usuario(usuario=form.usuario.data, senha_hash=senha_hash, cargo=form.cargo.data, security_pass_clue=form.pista_palavra_de_segurança.data, security_pass=form.palavra_de_segurança.data)
                 db.session.add(novo_usuario)
                 db.session.commit()
                 flash("Usuário registrado com sucesso!")
                 return redirect(url_for("login"))
         return render_template("registrar.html", form=form)
+
+    @app.route("/redefinir_senha/login", methods=["GET", "POST"])
+    def redefinir_login():
+        form = RegistroRedefinirSenhaLogin()
+        if form.validate_on_submit():
+            usuario = Usuario.query.filter_by(usuario=form.usuario.data).first()
+            if usuario:
+                return redirect(url_for("redefinir_senha", usuario_id=usuario.id))
+            else:
+                flash("Usuário não existe!")
+                return redirect(url_for("redefinir_login"))
+        return render_template("redefinir_senha_login.html", form=form)
+
+    @app.route("/redefinir_senha/<int:usuario_id>", methods=["GET", "POST"])
+    def redefinir_senha(usuario_id):
+        usuario = Usuario.query.get_or_404(usuario_id)
+        form = RegistroRedefinirSenha()
+        
+        if form.validate_on_submit():
+            if form.senha.data != form.senha_confirmacao.data:
+                flash("As senhas não coincidem!")
+                return redirect(url_for("redefinir_senha", usuario_id=usuario_id))
+            
+            if usuario.security_pass != form.palavra_de_segurança.data:
+                flash("Palavra de segurança incorreta!")
+                return redirect(url_for("redefinir_senha", usuario_id=usuario_id))
+            senha_hash = bcrypt.hashpw(form.senha.data.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+            usuario.senha_hash = senha_hash
+            db.session.commit()
+            
+            flash("Senha redefinida com sucesso!")
+            return redirect(url_for("login"))
+        
+        return render_template("redefinir_senha.html", form=form, usuario_id=usuario_id, security_clue = usuario.security_pass_clue)
 
     @app.route("/home")
     @login_required

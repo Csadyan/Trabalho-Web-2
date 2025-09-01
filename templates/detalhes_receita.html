@@ -14,6 +14,7 @@
             </div>
             <a class="navbar-brand" href="#">Receitorbas</a>
             <a class="btn btn-primary" href="{{ url_for('home') }}">Home</a>
+
             <div class="d-flex">
                 <span class="navbar-text me-3">
                     Logado como: <strong>{{ usuario.usuario }}</strong>
@@ -46,6 +47,17 @@
         </form>
     </div>
   {% endif %}
+
+    {% with mensagens = get_flashed_messages() %}
+        {% if mensagens %}
+            <div class="alert alert-info mt-3">
+                {% for msg in mensagens %}
+                    <div>{{ msg }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
 
 <div class="row mt-3">
     <div class="col">
